@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operation Read-In</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:   #1264A3;
+      --green:  #007A5A;
+      --red:    #E01E5A;
+      --dark:   #1D1C1D;
+      --mid:    #616061;
+      --light:  #F8F8F8;
+      --border: #DDDDDD;
+      --radius: 6px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .op-name {
+      color: var(--blue);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.4;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--dark);
+    }
+
+    label .req { color: var(--red); margin-left: 2px; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--dark);
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(18,100,163,0.15); }
+    input[readonly] { background: var(--light); color: var(--mid); cursor: default; }
+
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--mid);
+      pointer-events: none;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button[type="submit"]:hover { background: #006449; }
+    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .notice {
+      font-size: 12px;
+      color: var(--mid);
+      margin-top: 14px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Status states */
+    #status { display: none; width: 100%; max-width: 480px; }
+
+    .status-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .status-icon { font-size: 40px; margin-bottom: 12px; }
+    .status-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .status-body { font-size: 14px; color: var(--mid); line-height: 1.5; }
+    .status-card.error .status-title { color: var(--red); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="badge">Secure Read-In</div>
+    <h1>Operation <span class="op-name" id="opDisplay">—</span></h1>
+    <p class="subtitle">Complete the form below to request access.<br>Your submission will be reviewed by command staff.</p>
+  </div>
+
+  <div class="card" id="formCard">
+    <form id="readinForm" novalidate>
+
+      <div class="field">
+        <label>Operation <span class="req">*</span></label>
+        <input type="text" id="opInput" name="op_name" readonly />
+      </div>
+
+      <div class="field">
+        <label for="agent_name">Full Name <span class="req">*</span></label>
+        <input type="text" id="agent_name" name="agent_name"
+               placeholder="First Last" autocomplete="name" required />
+      </div>
+
+      <div class="field">
+        <label for="email">Work Email <span class="req">*</span></label>
+        <input type="email" id="email" name="email"
+               placeholder="you@agency.gov" autocomplete="email" required />
+      </div>
+
+      <div class="field">
+        <label for="agency">Home Agency <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="agency" name="agency" required>
+            <option value="" disabled selected>Select your agency</option>
+            <option>HSI</option>
+            <option>FBI</option>
+            <option>DEA</option>
+            <option>ATF</option>
+            <option>USMS</option>
+            <option>State or Local</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="role">Role <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="role" name="role" required>
+            <option value="" disabled selected>Select your role</option>
+            <option>Supervisor / SAC</option>
+            <option>Special Agent</option>
+            <option>Task Force Officer</option>
+            <option>Analyst</option>
+            <option>Support</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">Request Access</button>
+
+      <p class="notice">Your information is used only to provision access to this operation's secure channels.</p>
+
+    </form>
+  </div>
+
+  <div id="status">
+    <div class="status-card" id="statusCard">
+      <div class="status-icon" id="statusIcon"></div>
+      <div class="status-title" id="statusTitle"></div>
+      <div class="status-body" id="statusBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ── Configuration ────────────────────────────────────────────────────────
+    // Set WEBHOOK_URL to your Slack workflow webhook trigger URL after deploying.
+    // Run: slack triggers create --trigger-def triggers/readin_webhook.ts
+    const WEBHOOK_URL = "https://hooks.slack.com/triggers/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";
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const params = new URLSearchParams(window.location.search);
+    const opName = params.get("op") || "";
+
+    document.getElementById("opDisplay").textContent = opName
+      ? opName.charAt(0).toUpperCase() + opName.slice(1)
+      : "Unknown";
+    document.getElementById("opInput").value = opName;
+
+    if (!opName) {
+      document.getElementById("opDisplay").textContent = "Unknown";
+      showStatus("error", "No Operation Specified",
+        "This link does not include an operation name. Please scan the QR code from the official briefing canvas.");
+    }
+
+    document.getElementById("readinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const form = e.target;
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting…";
+
+      const payload = {
+        op_name:    document.getElementById("opInput").value.trim(),
+        agent_name: document.getElementById("agent_name").value.trim(),
+        email:      document.getElementById("email").value.trim(),
+        agency:     document.getElementById("agency").value,
+        role:       document.getElementById("role").value,
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          showStatus("success", "Request Submitted",
+            "Your read-in request has been sent to command staff for review. You'll receive a Slack invitation once approved.");
+        } else {
+          throw new Error(`HTTP ${res.status}`);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Request Access";
+        showStatus("error", "Submission Failed",
+          `Could not reach the server (${err.message}). Please try again or contact your supervisor.`);
+      }
+    });
+
+    function showStatus(type, title, body) {
+      document.getElementById("formCard").style.display = "none";
+      const card = document.getElementById("statusCard");
+      card.className = "status-card" + (type === "error" ? " error" : "");
+      document.getElementById("statusIcon").textContent = type === "success" ? "✅" : "⚠️";
+      document.getElementById("statusTitle").textContent = title;
+      document.getElementById("statusBody").textContent = body;
+      document.getElementById("status").style.display = "block";
+    }
+  </script>
+</body>
+</html>
