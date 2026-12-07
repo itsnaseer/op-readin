@@ -275,18 +275,15 @@
       };
 
       try {
-        const res = await fetch(WEBHOOK_URL, {
+        await fetch(WEBHOOK_URL, {
           method: "POST",
+          mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-
-        if (res.ok) {
-          showStatus("success", "Request Submitted",
-            "Your read-in request has been sent to command staff for review. You'll receive a Slack invitation once approved.");
-        } else {
-          throw new Error(`HTTP ${res.status}`);
-        }
+        // no-cors means response is opaque — assume success if fetch didn't throw
+        showStatus("success", "Request Submitted",
+          "Your read-in request has been sent to command staff for review. You'll receive a Slack invitation once approved.");
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "Request Access";
