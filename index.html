@@ -234,25 +234,11 @@
 
   <script>
     // ── Configuration ────────────────────────────────────────────────────────
-    // One entry per demo org. Link with ?org=<key>&op=<operation>.
-    // Links without ?org= (and without ?hook=) use the "default" entry, so
-    // existing QR codes keep working.
-    //
-    // For one-off demos with no commit, pass the trigger path directly:
+    // No webhook URLs live in this repo. Each link carries its own:
     //   ?op=<operation>&hook=<TEAM_ID>/<TRIGGER_ID>/<SECRET>
-    // (the part after https://hooks.slack.com/triggers/). Only Slack
-    // webhook triggers are accepted.
-    const ORGS = {
-      default: {
-        webhook: "https://hooks.slack.com/triggers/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",
-      },
-      dhsaotf: {
-        webhook: "https://hooks.slack.com/triggers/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",
-      },
-      // example: {
-      //   webhook: "https://hooks.slack.com/triggers/T000/000/xxxx",
-      // },
-    };
+    // where hook is the part after https://hooks.slack.com/triggers/
+    // (the full trigger URL, URL-encoded, also works). Only Slack workflow
+    // triggers are accepted, so a crafted link can't redirect submissions.
     // ─────────────────────────────────────────────────────────────────────────
 
     const SLACK_TRIGGER_PREFIX = "https://hooks.slack.com/triggers/";
@@ -262,22 +248,17 @@
     // Returns a webhook URL, or null with a reason if it can't be resolved.
     function resolveWebhook() {
       const hook = (params.get("hook") || "").trim();
-      if (hook) {
-        // Accept a bare path (TEAM/TRIGGER/SECRET) or a full Slack trigger URL.
-        const path = hook.startsWith(SLACK_TRIGGER_PREFIX)
-          ? hook.slice(SLACK_TRIGGER_PREFIX.length)
-          : hook;
-        if (/^[A-Za-z0-9]+\/[0-9]+\/[A-Za-z0-9]+$/.test(path)) {
-          return { url: SLACK_TRIGGER_PREFIX + path };
-        }
-        return { url: null, reason: "The webhook in this link is not a valid Slack workflow trigger." };
+      if (!hook) {
+        return { url: null, reason: "This link is missing its submission webhook." };
       }
-      const orgKey = (params.get("org") || "default").trim().toLowerCase();
-      const org = Object.prototype.hasOwnProperty.call(ORGS, orgKey) ? ORGS[orgKey] : null;
-      if (org && org.webhook && org.webhook.startsWith(SLACK_TRIGGER_PREFIX)) {
-        return { url: org.webhook };
+      // Accept a bare path (TEAM/TRIGGER/SECRET) or a full Slack trigger URL.
+      const path = hook.startsWith(SLACK_TRIGGER_PREFIX)
+        ? hook.slice(SLACK_TRIGGER_PREFIX.length)
+        : hook;
+      if (/^[A-Za-z0-9]+\/[0-9]+\/[A-Za-z0-9]+$/.test(path)) {
+        return { url: SLACK_TRIGGER_PREFIX + path };
       }
-      return { url: null, reason: `This link references an unknown organization ("${orgKey}").` };
+      return { url: null, reason: "The webhook in this link is not a valid Slack workflow trigger." };
     }
 
     const webhook = resolveWebhook();
